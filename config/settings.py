@@ -80,14 +80,45 @@ DATABASES = {
     }
 }
 
-# Redis untuk eksperimen cache (opsional, belum dipakai oleh lab Minggu 5)
+# Modul 9: Redis untuk cache aplikasi (DB 1) dan session Django (DB 2).
+# Alias "sessions" dipisah agar menghapus cache Course tidak menghapus session.
+REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379/1")
+
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": os.environ.get("REDIS_URL", "redis://redis:6379/1"),
+        "LOCATION": REDIS_URL,
         "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
-    }
+        "TIMEOUT": 300,
+        "KEY_PREFIX": "simple_lms",
+    },
+    "sessions": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": "redis://redis:6379/2",
+        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
+        "KEY_PREFIX": "simple_lms_session",
+    },
 }
+
+# Saat `manage.py test`: pakai Redis DB 15 (cache) dan LocMem (session) agar
+# test tidak pernah menyentuh cache aplikasi (DB 1) maupun session (DB 2),
+# walaupun lupa menambahkan --settings=config.settings_test.
+if TESTING:
+    CACHES = {
+        "default": {
+            "BACKEND": "django_redis.cache.RedisCache",
+            "LOCATION": "redis://redis:6379/15",
+            "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
+            "KEY_PREFIX": "simple_lms_test",
+        },
+        "sessions": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        },
+    }
+
+SESSION_ENGINE = "django.contrib.sessions.backends.cache"
+SESSION_CACHE_ALIAS = "sessions"
+SESSION_COOKIE_AGE = 1800
 
 AUTH_USER_MODEL = "users.User"
 

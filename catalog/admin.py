@@ -32,8 +32,9 @@ class EnrollmentAdmin(admin.ModelAdmin):
 
 @admin.register(Assignment)
 class AssignmentAdmin(admin.ModelAdmin):
-    list_display = ("title", "course", "deadline")
-    search_fields = ("title", "course__title")
+    list_display = ("id", "course", "title", "deadline")
+    search_fields = ("title", "course__code", "course__title")
+    list_filter = ("course",)
 
 
 @admin.register(Submission)
