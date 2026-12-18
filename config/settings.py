@@ -3,7 +3,14 @@ import socket
 import sys
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Modul 7: baca .env (jika ada) dan konfigurasi JWT
+load_dotenv(BASE_DIR / ".env")
+JWT_SECRET = os.environ["JWT_SECRET"]
+JWT_ACCESS_MINUTES = int(os.getenv("JWT_ACCESS_MINUTES", "30"))
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-dev-only-change-me")
 DEBUG = os.environ.get("DEBUG", "1") == "1"
